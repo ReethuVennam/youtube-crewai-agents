@@ -20,6 +20,26 @@ class YouTubeProcessor:
             "Authorization": f"Bearer {self.perplexity_api_key}",
             "Content-Type": "application/json"
         }
+        
+        # Comprehensive language support
+        self.supported_languages = {
+            'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'it': 'Italian',
+            'pt': 'Portuguese', 'ru': 'Russian', 'ja': 'Japanese', 'ko': 'Korean', 'zh': 'Chinese',
+            'hi': 'Hindi', 'ar': 'Arabic', 'bn': 'Bengali', 'te': 'Telugu', 'ta': 'Tamil',
+            'ml': 'Malayalam', 'kn': 'Kannada', 'gu': 'Gujarati', 'mr': 'Marathi', 'pa': 'Punjabi',
+            'or': 'Odia', 'as': 'Assamese', 'ne': 'Nepali', 'si': 'Sinhala', 'my': 'Burmese',
+            'th': 'Thai', 'vi': 'Vietnamese', 'id': 'Indonesian', 'ms': 'Malay', 'tl': 'Filipino',
+            'tr': 'Turkish', 'fa': 'Persian', 'ur': 'Urdu', 'he': 'Hebrew', 'pl': 'Polish',
+            'cs': 'Czech', 'sk': 'Slovak', 'hu': 'Hungarian', 'ro': 'Romanian', 'bg': 'Bulgarian',
+            'hr': 'Croatian', 'sr': 'Serbian', 'sl': 'Slovenian', 'et': 'Estonian', 'lv': 'Latvian',
+            'lt': 'Lithuanian', 'fi': 'Finnish', 'sv': 'Swedish', 'no': 'Norwegian', 'da': 'Danish',
+            'is': 'Icelandic', 'ga': 'Irish', 'cy': 'Welsh', 'eu': 'Basque', 'ca': 'Catalan',
+            'gl': 'Galician', 'af': 'Afrikaans', 'sw': 'Swahili', 'am': 'Amharic', 'yo': 'Yoruba',
+            'ig': 'Igbo', 'ha': 'Hausa', 'zu': 'Zulu', 'xh': 'Xhosa', 'st': 'Sesotho',
+            'uk': 'Ukrainian', 'be': 'Belarusian', 'kk': 'Kazakh', 'ky': 'Kyrgyz', 'uz': 'Uzbek',
+            'tg': 'Tajik', 'mn': 'Mongolian', 'ka': 'Georgian', 'hy': 'Armenian', 'az': 'Azerbaijani',
+            'sq': 'Albanian', 'mk': 'Macedonian', 'mt': 'Maltese', 'lb': 'Luxembourgish'
+        }
     
     def extract_video_id(self, url_or_id):
         """Extract video ID from YouTube URL or return ID if already provided"""
@@ -50,12 +70,13 @@ class YouTubeProcessor:
             
             # Try to get transcript in preferred languages
             transcript = None
-            language_codes = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ja', 'ko', 'zh', 'hi']
+            # Use all supported language codes for better coverage
+            language_codes = list(self.supported_languages.keys())
             
             for lang in language_codes:
                 try:
                     transcript = api.fetch(video_id, languages=[lang])
-                    print(f"✅ Found transcript in language: {lang}")
+                    print(f"✅ Found transcript in language: {lang} ({self.supported_languages.get(lang, lang)})")
                     break
                 except NoTranscriptFound:
                     continue
@@ -87,14 +108,16 @@ class YouTubeProcessor:
             print(f"❌ Error downloading transcript: {str(e)}")
             return None
     
-    def translate_to_english(self, text, source_language="auto"):
-        """Translate text to English using Perplexity API"""
+    def translate_to_language(self, text, target_language="en", source_language="auto"):
+        """Translate text to specified language using Perplexity API"""
         try:
-            print("🔄 Translating to English...")
+            target_lang_name = self.supported_languages.get(target_language, target_language)
+            print(f"🔄 Translating to {target_lang_name}...")
             
-            prompt = f"""Please translate the following text to English. 
-            If the text is already in English, return it as-is.
+            prompt = f"""Please translate the following text to {target_lang_name}. 
+            If the text is already in {target_lang_name}, return it as-is.
             Maintain the original meaning and context.
+            Ensure the translation is natural and culturally appropriate.
             
             Text to translate:
             {text}"""
@@ -104,7 +127,7 @@ class YouTubeProcessor:
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You are a professional translator. Translate the given text to English while maintaining accuracy and context."
+                        "content": f"You are a professional translator. Translate the given text to {target_lang_name} while maintaining accuracy, context, and cultural appropriateness."
                     },
                     {
                         "role": "user",
@@ -136,12 +159,13 @@ class YouTubeProcessor:
             print(f"❌ Error during translation: {e}")
             return text  # Return original text if translation fails
     
-    def generate_summary(self, text):
-        """Generate markdown summary using Perplexity API"""
+    def generate_summary(self, text, language="en"):
+        """Generate markdown summary in specified language using Perplexity API"""
         try:
-            print("🤖 Generating summary...")
+            lang_name = self.supported_languages.get(language, language)
+            print(f"🤖 Generating summary in {lang_name}...")
             
-            prompt = f"""Please analyze the following transcript and create a comprehensive markdown summary. 
+            prompt = f"""Please analyze the following transcript and create a comprehensive markdown summary in {lang_name}. 
             The summary should include:
             
             1. **Title** - A descriptive title for the content
@@ -152,6 +176,7 @@ class YouTubeProcessor:
             
             Format the response in proper markdown with clear headings and structure.
             Make it informative and well-organized.
+            Write everything in {lang_name} language.
             
             Transcript to analyze:
             {text}"""
@@ -161,7 +186,7 @@ class YouTubeProcessor:
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You are an expert content analyst and summarizer. Create comprehensive, well-structured markdown summaries that capture the essence and key information from transcripts."
+                        "content": f"You are an expert content analyst and summarizer. Create comprehensive, well-structured markdown summaries in {lang_name} that capture the essence and key information from transcripts."
                     },
                     {
                         "role": "user",
@@ -193,7 +218,7 @@ class YouTubeProcessor:
             print(f"❌ Error generating summary: {e}")
             return None
     
-    def save_markdown(self, content, video_id, output_dir="output"):
+    def save_markdown(self, content, video_id, language="en", output_dir="output"):
         """Save content to markdown file"""
         try:
             # Create output directory
@@ -201,14 +226,16 @@ class YouTubeProcessor:
                 os.makedirs(output_dir)
                 print(f"📁 Created directory: {output_dir}")
             
-            # Generate filename
-            filename = f"{video_id}_summary.md"
+            # Generate filename with language
+            lang_name = self.supported_languages.get(language, language)
+            filename = f"{video_id}_{language}_{lang_name}_summary.md"
             filepath = os.path.join(output_dir, filename)
             
             # Add metadata header
             markdown_content = f"""# YouTube Video Summary
 
 **Video ID:** {video_id}  
+**Language:** {lang_name} ({language})  
 **Generated:** {os.path.basename(__file__)}  
 **Source URL:** https://youtu.be/{video_id}
 
@@ -227,9 +254,10 @@ class YouTubeProcessor:
             print(f"❌ Error saving markdown file: {e}")
             return None
     
-    def process_video(self, url):
+    def process_video(self, url, target_language="en"):
         """Main processing pipeline"""
-        print("🚀 Starting YouTube video processing pipeline")
+        lang_name = self.supported_languages.get(target_language, target_language)
+        print(f"🚀 Starting YouTube video processing pipeline (Target: {lang_name})")
         print("=" * 60)
         
         # Step 1: Extract video ID
@@ -243,16 +271,16 @@ class YouTubeProcessor:
         if not transcript:
             return False
         
-        # Step 3: Translate to English
-        english_transcript = self.translate_to_english(transcript)
+        # Step 3: Translate to target language
+        translated_transcript = self.translate_to_language(transcript, target_language)
         
-        # Step 4: Generate summary
-        summary = self.generate_summary(english_transcript)
+        # Step 4: Generate summary in target language
+        summary = self.generate_summary(translated_transcript, target_language)
         if not summary:
             return False
         
         # Step 5: Save as markdown
-        output_file = self.save_markdown(summary, video_id)
+        output_file = self.save_markdown(summary, video_id, target_language)
         if not output_file:
             return False
         
@@ -269,8 +297,9 @@ def main():
     # Initialize processor
     processor = YouTubeProcessor(perplexity_api_key)
     
-    # Process the video
-    success = processor.process_video(url)
+    # Example: Process video in Telugu
+    target_language = "te"  # Change this to any language code you want
+    success = processor.process_video(url, target_language)
     
     if not success:
         print("❌ Processing failed")
