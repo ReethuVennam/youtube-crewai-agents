@@ -1,0 +1,24 @@
+{
+    "api": {
+        "key": "REDACTED_PERPLEXITY_KEY",
+        "base_url": "https://api.perplexity.ai/chat/completions",
+        "model": "sonar",
+        "timeout": 60
+    },
+    "generation": {
+        "max_tokens": 4000,
+        "temperature": 0.7,
+        "top_p": 0.9,
+        "stream": false
+    },
+    "system_prompt": "You are an expert astrological analyst and educator specializing in Vedic astrology and ALP methodology. You provide comprehensive, accurate, and culturally authentic analysis in both Tamil and English languages.",
+    "files": {
+        "default_transcript": "captions/c7bbO_KSLPI_complete_transcript.txt",
+        "default_prompt": "prompts/summarize_in_tamil.txt",
+        "output_suffix": "_summary.md"
+    },
+    "logging": {
+        "verbose": true,
+        "show_progress": true
+    }
+}
