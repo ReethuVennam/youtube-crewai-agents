@@ -1,0 +1,26 @@
+# YouTube Video Summary
+**Video:** https://www.youtube.com/watch?v=WepSY1rgoys
+**Language:** English
+**Generated:** 20250930_134700
+
+---
+
+Summary based on prompt 'Summarize in 5 bullet points for students to revise quickly':
+
+1. congrats os notwend
+2. sem auft disputes
+3. zod tua sa
+4. nuquad ga ganbar
+5. mean happy birthday
+
+---
+**Metadata:**
+{
+  "youtube_url": "https://www.youtube.com/watch?v=WepSY1rgoys",
+  "target_language": "English",
+  "original_transcript_length": 178,
+  "translated_text_length": 85,
+  "workflow_timestamp": "1759118170.3120418",
+  "example_run": true,
+  "source": "example.py"
+}

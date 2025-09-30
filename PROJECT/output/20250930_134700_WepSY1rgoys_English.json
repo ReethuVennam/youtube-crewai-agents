@@ -1,0 +1,15 @@
+{
+  "summary": "Summary based on prompt 'Summarize in 5 bullet points for students to revise quickly':\n\n1. congrats os notwend\n2. sem auft disputes\n3. zod tua sa\n4. nuquad ga ganbar\n5. mean happy birthday",
+  "metadata": {
+    "youtube_url": "https://www.youtube.com/watch?v=WepSY1rgoys",
+    "target_language": "English",
+    "original_transcript_length": 178,
+    "translated_text_length": 85,
+    "workflow_timestamp": "1759118170.3120418",
+    "example_run": true,
+    "source": "example.py"
+  },
+  "timestamp": "20250930_134700",
+  "type": "youtube_summary",
+  "workflow_version": "1.0"
+}
