@@ -178,7 +178,7 @@ class YouTubeCLI:
                         try:
                             transcript = api.fetch(video_id, languages=[lang])
                             print(f"✅ Found transcript in language: {lang}")
-                            return transcript, None
+                            return transcript, lang, None
                         except NoTranscriptFound:
                             continue
                 
@@ -186,7 +186,7 @@ class YouTubeCLI:
                 try:
                     transcript = api.fetch(video_id)
                     print("✅ Found auto-generated or default transcript")
-                    return transcript, None
+                    return transcript, "unknown", None
                 except NoTranscriptFound:
                     # If no transcript found, show available languages and try the first available one
                     try:
@@ -201,7 +201,7 @@ class YouTubeCLI:
                             print(f"📋 Found generated transcript in: {gen_transcript.language_code}")
                             transcript = api.fetch(video_id, languages=[gen_transcript.language_code])
                             print(f"✅ Using transcript in language: {gen_transcript.language_code}")
-                            return transcript, None
+                            return transcript, gen_transcript.language_code, None
                         except NoTranscriptFound:
                             pass
                         
@@ -212,13 +212,13 @@ class YouTubeCLI:
                             print(f"📋 Found manual transcript in: {manual_transcript.language_code}")
                             transcript = api.fetch(video_id, languages=[manual_transcript.language_code])
                             print(f"✅ Using transcript in language: {manual_transcript.language_code}")
-                            return transcript, None
+                            return transcript, manual_transcript.language_code, None
                         except NoTranscriptFound:
                             pass
                         
-                        return None, "No transcripts available for this video"
+                        return None, None, "No transcripts available for this video"
                     except Exception as list_error:
-                        return None, f"Could not list available transcripts: {str(list_error)}"
+                        return None, None, f"Could not list available transcripts: {str(list_error)}"
                 
             except Exception as e:
                 error_msg = f"Attempt {attempt + 1} failed: {str(e)}"
@@ -228,13 +228,19 @@ class YouTubeCLI:
                     print(f"⏳ Retrying in {self.retry_delay} seconds...")
                     time.sleep(self.retry_delay)
                 else:
-                    return None, f"Failed after {self.max_retries} attempts: {str(e)}"
+                    return None, None, f"Failed after {self.max_retries} attempts: {str(e)}"
         
-        return None, "Maximum retry attempts exceeded"
+        return None, None, "Maximum retry attempts exceeded"
     
-    def translate_to_language_with_retry(self, text, target_language="en"):
+    def translate_to_language_with_retry(self, text, target_language="en", source_language=None):
         """Translate text to specified language with retry logic"""
         target_lang_name = self.supported_languages.get(target_language, target_language)
+        
+        # If source and target languages are the same, skip translation
+        if source_language and source_language == target_language:
+            print(f"✅ Text is already in {target_lang_name}, skipping translation")
+            return text, None
+        
         for attempt in range(self.max_retries):
             try:
                 print(f"🔄 Translating to {target_lang_name} (attempt {attempt + 1}/{self.max_retries})...")
@@ -442,7 +448,7 @@ class YouTubeCLI:
         print("=" * 60)
         
         # Download transcript
-        transcript, error = self.download_transcript_with_retry(url)
+        transcript, source_language, error = self.download_transcript_with_retry(url)
         if not transcript:
             print(f"❌ Failed to download transcript: {error}")
             return False
@@ -454,10 +460,13 @@ class YouTubeCLI:
         full_text = full_text.strip()
         
         print(f"📊 Total transcript length: {len(full_text)} characters")
+        if source_language and source_language != "unknown":
+            source_lang_name = self.supported_languages.get(source_language, source_language)
+            print(f"📝 Source transcript language: {source_lang_name}")
         
         # Translate if needed
         if option in [1, 2]:  # Auto-detect or specified languages
-            translated_text, error = self.translate_to_language_with_retry(full_text, target_language)
+            translated_text, error = self.translate_to_language_with_retry(full_text, target_language, source_language)
             if error:
                 print(f"⚠️  Translation warning: {error}")
                 print("   Proceeding with original text...")
