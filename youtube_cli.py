@@ -182,10 +182,43 @@ class YouTubeCLI:
                         except NoTranscriptFound:
                             continue
                 
-                # Try any available transcript
-                transcript = api.fetch(video_id)
-                print("✅ Found auto-generated or default transcript")
-                return transcript, None
+                # Try any available transcript (no language preference)
+                try:
+                    transcript = api.fetch(video_id)
+                    print("✅ Found auto-generated or default transcript")
+                    return transcript, None
+                except NoTranscriptFound:
+                    # If no transcript found, show available languages and try the first available one
+                    try:
+                        transcript_list = api.list(video_id)
+                        available_languages = []
+                        
+                        # Try to find any available transcript
+                        try:
+                            # Try generated transcripts first
+                            gen_transcript = transcript_list.find_generated_transcript(['ta', 'en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ja', 'ko', 'zh', 'hi', 'ar'])
+                            available_languages.append(gen_transcript.language_code)
+                            print(f"📋 Found generated transcript in: {gen_transcript.language_code}")
+                            transcript = api.fetch(video_id, languages=[gen_transcript.language_code])
+                            print(f"✅ Using transcript in language: {gen_transcript.language_code}")
+                            return transcript, None
+                        except NoTranscriptFound:
+                            pass
+                        
+                        try:
+                            # Try manually created transcripts
+                            manual_transcript = transcript_list.find_manually_created_transcript(['ta', 'en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'ja', 'ko', 'zh', 'hi', 'ar'])
+                            available_languages.append(manual_transcript.language_code)
+                            print(f"📋 Found manual transcript in: {manual_transcript.language_code}")
+                            transcript = api.fetch(video_id, languages=[manual_transcript.language_code])
+                            print(f"✅ Using transcript in language: {manual_transcript.language_code}")
+                            return transcript, None
+                        except NoTranscriptFound:
+                            pass
+                        
+                        return None, "No transcripts available for this video"
+                    except Exception as list_error:
+                        return None, f"Could not list available transcripts: {str(list_error)}"
                 
             except Exception as e:
                 error_msg = f"Attempt {attempt + 1} failed: {str(e)}"
