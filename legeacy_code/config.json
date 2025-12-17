@@ -1,6 +1,6 @@
 {
     "api": {
-        "key": "REDACTED_PERPLEXITY_KEY",
+        "key": "REDACTED",
         "base_url": "https://api.perplexity.ai/chat/completions",
         "model": "sonar",
         "timeout": 60

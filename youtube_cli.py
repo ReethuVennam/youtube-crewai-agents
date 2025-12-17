@@ -504,8 +504,14 @@ class YouTubeCLI:
 
 def main():
     """Main entry point"""
-    # Perplexity API key
-    perplexity_api_key = "REDACTED_PERPLEXITY_KEY"
+    # Perplexity API key: read from environment variable for security
+    perplexity_api_key = os.environ.get("PERPLEXITY_API_KEY")
+    if not perplexity_api_key:
+        # For interactive runs, allow prompting the user for the key if not set
+        perplexity_api_key = input("Enter PERPLEXITY_API_KEY (or set PERPLEXITY_API_KEY environment variable): ").strip()
+        if not perplexity_api_key:
+            print("Error: PERPLEXITY_API_KEY is required. Set the environment variable and retry.")
+            sys.exit(1)
     
     try:
         cli = YouTubeCLI(perplexity_api_key)

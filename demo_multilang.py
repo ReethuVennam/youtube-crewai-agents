@@ -3,13 +3,16 @@
 Demo script showing multi-language support for YouTube video processing
 """
 
+import os
 from youtube_processor import YouTubeProcessor
 
 def demo_multilang_processing():
     """Demonstrate processing videos in different languages"""
     
-    # Initialize processor
-    perplexity_api_key = "REDACTED_PERPLEXITY_KEY"
+    # Initialize processor (read API key from environment variable)
+    perplexity_api_key = os.environ.get("PERPLEXITY_API_KEY")
+    if not perplexity_api_key:
+        raise RuntimeError("PERPLEXITY_API_KEY not set in environment. Set it before running this demo.")
     processor = YouTubeProcessor(perplexity_api_key)
     
     # Example YouTube video URL

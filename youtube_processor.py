@@ -290,9 +290,12 @@ class YouTubeProcessor:
         return True
 
 def main():
-    # YouTube URL and Perplexity API key
+    # YouTube URL and Perplexity API key (read key from environment for safety)
     url = "https://youtu.be/QZsguRbcOBM?si=UAMxIAkp7b66B2of"
-    perplexity_api_key = "REDACTED_PERPLEXITY_KEY"
+    import os
+    perplexity_api_key = os.environ.get("PERPLEXITY_API_KEY")
+    if not perplexity_api_key:
+        raise RuntimeError("PERPLEXITY_API_KEY not set in environment. Set it before running this script.")
     
     # Initialize processor
     processor = YouTubeProcessor(perplexity_api_key)
